@@ -1,9 +1,32 @@
-import { z } from "zod";
-import { SpawnResponseSchema, type SpawnResponse } from "./types";
+import { type SpawnResponse, SpawnResponseSchema } from "./types";
 
 const CEREBRAS_BASE = process.env.CEREBRAS_BASE_URL ?? "https://api.cerebras.ai/v1";
 const CEREBRAS_MODEL = process.env.CEREBRAS_MODEL ?? "Qwen/Qwen3-235B-A22B-Instruct-2507";
 const CEREBRAS_KEY = process.env.CEREBRAS_API_KEY ?? "";
+
+/** Wire-format JSON schema for Cerebras structured output (OpenAI json_schema mode). */
+const SOLIDGEN_JSON_SCHEMA: Record<string, unknown> = {
+  type: "object",
+  properties: {
+    intent: { type: "string" },
+    nodes: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          id: { type: "string" },
+          type: { type: "string", enum: ["metric", "form", "chart", "log", "datatable", "statgrid"] },
+          title: { type: "string" },
+          data: { type: "object" },
+        },
+        required: ["id", "type", "title", "data"],
+        additionalProperties: false,
+      },
+    },
+  },
+  required: ["intent", "nodes"],
+  additionalProperties: false,
+};
 
 const SYSTEM_PROMPT = `You are SolidGen, an engine that turns a business tool description into a JSON dashboard layout.
 You MUST respond with ONLY a JSON object matching this exact schema — no markdown, no commentary:
@@ -30,7 +53,10 @@ Data shapes per type:
 Rules: 2-6 nodes. ids must be unique kebab ids. Generate realistic-looking business data. Output ONLY the JSON object.`;
 
 export class AiError extends Error {
-  constructor(message: string, readonly status: number = 500) {
+  constructor(
+    message: string,
+    readonly status: number = 500,
+  ) {
     super(message);
   }
 }
@@ -58,7 +84,7 @@ export async function generateLayout(userPrompt: string): Promise<SpawnResponse>
         json_schema: {
           name: "solidgen_spawn",
           strict: true,
-          schema: SpawnResponseSchema.toJSONSchema?.() ?? zodToJsonSchemaFallback(SpawnResponseSchema),
+          schema: SOLIDGEN_JSON_SCHEMA,
         },
       },
       messages: [
@@ -86,7 +112,11 @@ export async function generateLayout(userPrompt: string): Promise<SpawnResponse>
 }
 
 /** Streaming variant: yields partial parsed nodes as they arrive. Uses SSE deltas. */
-export async function* streamLayout(userPrompt: string): AsyncGenerator<{ kind: "intent"; intent: string } | { kind: "node"; node: SpawnResponse["nodes"][number] }> {
+export async function* streamLayout(
+  userPrompt: string,
+): AsyncGenerator<
+  { kind: "intent"; intent: string } | { kind: "node"; node: SpawnResponse["nodes"][number] }
+> {
   if (!CEREBRAS_KEY) throw new AiError("CEREBRAS_API_KEY is not configured on the server.", 503);
 
   const res = await fetch(`${CEREBRAS_BASE}/chat/completions`, {
@@ -100,7 +130,10 @@ export async function* streamLayout(userPrompt: string): AsyncGenerator<{ kind: 
       temperature: 0.4,
       stream: true,
       messages: [
-        { role: "system", content: SYSTEM_PROMPT + "\n\nStream your reasoning, but the final assistant message MUST be ONLY the JSON object." },
+        {
+          role: "system",
+          content: `${SYSTEM_PROMPT}\n\nStream your reasoning, but the final assistant message MUST be ONLY the JSON object.`,
+        },
         { role: "user", content: userPrompt },
       ],
     }),
@@ -128,7 +161,7 @@ export async function* streamLayout(userPrompt: string): AsyncGenerator<{ kind: 
     buf = lines.pop() ?? "";
     for (const line of lines) {
       const trimmed = line.trim();
-      if (!trimmed || !trimmed.startsWith("data: ")) continue;
+      if (!trimmed?.startsWith("data: ")) continue;
       const data = trimmed.slice(6);
       if (data === "[DONE]") continue;
       try {
@@ -163,9 +196,4 @@ interface ChatCompletion {
 }
 interface StreamEvent {
   choices?: { delta?: { content?: string } }[];
-}
-
-/** Fallback since zod v3 may not expose toJSONSchema. */
-function zodToJsonSchemaFallback(_zodSchema: z.ZodType): Record<string, unknown> {
-  return { type: "object", additionalProperties: false };
 }

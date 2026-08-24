@@ -14,7 +14,13 @@ export const MetricData = z.object({
 });
 
 export const FormData = z.object({
-  fields: z.array(z.object({ name: z.string(), label: z.string(), type: z.enum(["text", "number", "email"]).default("text") })),
+  fields: z.array(
+    z.object({
+      name: z.string(),
+      label: z.string(),
+      type: z.enum(["text", "number", "email"]).default("text"),
+    }),
+  ),
   buttonLabel: z.string().default("Submit"),
 });
 
@@ -41,7 +47,9 @@ export const DataTableData = z.object({
 });
 
 export const StatGridData = z.object({
-  stats: z.array(z.object({ label: z.string(), value: z.union([z.string(), z.number()]), delta: z.string().optional() })),
+  stats: z.array(
+    z.object({ label: z.string(), value: z.union([z.string(), z.number()]), delta: z.string().optional() }),
+  ),
 });
 
 export const NodeData = z.union([MetricData, FormData, ChartData, LogData, DataTableData, StatGridData]);

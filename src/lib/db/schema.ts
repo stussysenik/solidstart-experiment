@@ -1,5 +1,5 @@
-import { sqliteTable, text, integer, real, uniqueIndex } from "drizzle-orm/sqlite-core";
 import { sql } from "drizzle-orm";
+import { integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 /** Multi-tenant B2B schema. Every user belongs to an org; every spawn belongs to an org. */
 
@@ -15,30 +15,44 @@ export const orgs = sqliteTable("orgs", {
   createdAt: integer("created_at").notNull().default(sql`(unixepoch())`),
 });
 
-export const users = sqliteTable("users", {
-  id: text("id").primaryKey(),
-  orgId: text("org_id").notNull().references(() => orgs.id),
-  email: text("email").notNull(),
-  name: text("name"),
-  passwordHash: text("password_hash").notNull(),
-  role: text("role").notNull().default("member"), // owner | admin | member
-  createdAt: integer("created_at").notNull().default(sql`(unixepoch())`),
-}, (t) => ({
-  emailIdx: uniqueIndex("users_email_idx").on(t.email),
-}));
+export const users = sqliteTable(
+  "users",
+  {
+    id: text("id").primaryKey(),
+    orgId: text("org_id")
+      .notNull()
+      .references(() => orgs.id),
+    email: text("email").notNull(),
+    name: text("name"),
+    passwordHash: text("password_hash").notNull(),
+    role: text("role").notNull().default("member"), // owner | admin | member
+    createdAt: integer("created_at").notNull().default(sql`(unixepoch())`),
+  },
+  (t) => ({
+    emailIdx: uniqueIndex("users_email_idx").on(t.email),
+  }),
+);
 
 export const sessions = sqliteTable("sessions", {
   id: text("id").primaryKey(),
-  userId: text("user_id").notNull().references(() => users.id),
-  orgId: text("org_id").notNull().references(() => orgs.id),
+  userId: text("user_id")
+    .notNull()
+    .references(() => users.id),
+  orgId: text("org_id")
+    .notNull()
+    .references(() => orgs.id),
   expiresAt: integer("expires_at").notNull(),
   createdAt: integer("created_at").notNull().default(sql`(unixepoch())`),
 });
 
 export const spawns = sqliteTable("spawns", {
   id: text("id").primaryKey(),
-  orgId: text("org_id").notNull().references(() => orgs.id),
-  userId: text("user_id").notNull().references(() => users.id),
+  orgId: text("org_id")
+    .notNull()
+    .references(() => orgs.id),
+  userId: text("user_id")
+    .notNull()
+    .references(() => users.id),
   prompt: text("prompt").notNull(),
   intent: text("intent"),
   nodes: text("nodes").notNull().default("[]"), // JSON serialized UIEntity[]
@@ -47,7 +61,9 @@ export const spawns = sqliteTable("spawns", {
 
 export const usageEvents = sqliteTable("usage_events", {
   id: text("id").primaryKey(),
-  orgId: text("org_id").notNull().references(() => orgs.id),
+  orgId: text("org_id")
+    .notNull()
+    .references(() => orgs.id),
   type: text("type").notNull(), // spawn
   amount: real("amount").notNull().default(1),
   createdAt: integer("created_at").notNull().default(sql`(unixepoch())`),

@@ -1,4 +1,4 @@
-import { For, createSignal, type Component } from "solid-js";
+import { type Component, createSignal, For } from "solid-js";
 import type { UIEntity } from "../ai/types";
 
 export const FormNode: Component<{ node: UIEntity }> = (props) => {
@@ -10,7 +10,7 @@ export const FormNode: Component<{ node: UIEntity }> = (props) => {
 
   return (
     <form
-      class="mt-4 space-y-3"
+      class="mt-3 space-y-3"
       onSubmit={(e) => {
         e.preventDefault();
         setSubmitted(true);
@@ -19,21 +19,21 @@ export const FormNode: Component<{ node: UIEntity }> = (props) => {
     >
       <For each={d.fields}>
         {(f) => (
-          <div class="space-y-1">
-            <label class="text-xs text-neutral-400 font-medium">{f.label}</label>
+          <label class="block space-y-1">
+            <span class="text-[10px] text-ink-dim uppercase tracking-wider">{f.label}</span>
             <input
               type={f.type === "number" ? "number" : f.type === "email" ? "email" : "text"}
               name={f.name}
-              class="w-full bg-neutral-950 border border-neutral-800 rounded-lg p-2 text-sm focus:border-neutral-600 outline-none text-neutral-300"
+              class="w-full bg-bg border border-line-bright px-2.5 py-2 text-xs text-ink focus:border-accent outline-none transition-colors"
             />
-          </div>
+          </label>
         )}
       </For>
       <button
         type="submit"
-        class="w-full bg-brand-600 hover:bg-brand-500 text-white text-sm font-semibold py-2 rounded-lg transition-colors"
+        class="w-full bg-accent text-bg text-xs font-bold py-2.5 tracking-wider hover:bg-accent-dim transition-colors uppercase"
       >
-        {submitted() ? "✓ Dispatched" : d.buttonLabel}
+        {submitted() ? "✓ dispatched" : d.buttonLabel}
       </button>
     </form>
   );

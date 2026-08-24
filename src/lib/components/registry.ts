@@ -1,11 +1,11 @@
 import type { Component } from "solid-js";
-import type { UIEntity, EntityType } from "../ai/types";
+import type { EntityType, UIEntity } from "../ai/types";
+import { Chart } from "./Chart";
+import { DataTable } from "./DataTable";
+import { FormNode } from "./FormNode";
+import { LogView } from "./LogView";
 import { Metric } from "./Metric";
 import { StatGrid } from "./StatGrid";
-import { FormNode } from "./FormNode";
-import { Chart } from "./Chart";
-import { LogView } from "./LogView";
-import { DataTable } from "./DataTable";
 
 export type NodeRenderer = Component<{ node: UIEntity }>;
 

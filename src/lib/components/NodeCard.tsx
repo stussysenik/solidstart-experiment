@@ -8,18 +8,23 @@ export const NodeCard: Component<{ node: UIEntity }> = (props) => {
   const refineHref = `#refine?target=${encodeURIComponent(props.node.id)}`;
 
   return (
-    <div class="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-lg transition-all duration-200 hover:border-neutral-700 relative group animate-fade-in-up">
-      {/* Feedback-loop anchor: clicking re-seeds the intent engine with structural context */}
-      <a
-        href={refineHref}
-        class="absolute top-4 right-4 text-[10px] font-mono uppercase tracking-widest text-brand-400 opacity-0 group-hover:opacity-100 transition-opacity bg-brand-500/10 border border-brand-500/20 px-2 py-1 rounded-full hover:bg-brand-500/20"
-      >
-        ⚡ Morph
-      </a>
+    <div class="border border-line bg-panel p-5 mb-px animate-fade-in group relative">
+      <div class="flex items-start justify-between gap-4 mb-3">
+        <div class="min-w-0">
+          <p class="text-[10px] text-ink-faint uppercase tracking-widest">
+            [{props.node.type}] · {props.node.id}
+          </p>
+          <p class="text-sm text-ink mt-0.5 truncate">{props.node.title}</p>
+        </div>
+        <a
+          href={refineHref}
+          class="text-[10px] text-accent opacity-0 group-hover:opacity-100 transition-opacity border border-accent/30 px-2 py-0.5 hover:bg-accent hover:text-bg shrink-0 uppercase tracking-wider"
+        >
+          ⚡ morph
+        </a>
+      </div>
 
-      <p class="text-[11px] font-mono text-neutral-500 uppercase tracking-widest">{props.node.title}</p>
-
-      <Show when={Renderer} fallback={<p class="mt-4 text-sm text-rose-400">Unknown node type: {props.node.type}</p>}>
+      <Show when={Renderer} fallback={<p class="text-xs text-rose">unknown type: {props.node.type}</p>}>
         <Renderer node={props.node} />
       </Show>
     </div>

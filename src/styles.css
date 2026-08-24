@@ -1,20 +1,74 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-50: #eef2ff;
-  --color-brand-400: #818cf8;
-  --color-brand-500: #6366f1;
-  --color-brand-600: #4f46e5;
+  --font-mono:
+    "JetBrains Mono", "SF Mono", "Fira Code", "Cascadia Code", ui-monospace, "SFMono-Regular", Menlo, Monaco,
+    Consolas, monospace;
+  --color-bg: #000000;
+  --color-panel: #0a0a0a;
+  --color-line: #1a1a1a;
+  --color-line-bright: #2a2a2a;
+  --color-ink: #e8e8e8;
+  --color-ink-dim: #888888;
+  --color-ink-faint: #555555;
+  --color-accent: #4ade80;
+  --color-accent-dim: #22c55e;
+  --color-amber: #fbbf24;
+  --color-cyan: #22d3ee;
+  --color-rose: #fb7185;
 }
 
 html {
   color-scheme: dark;
 }
 
-@keyframes fade-in-up {
+body {
+  background: var(--color-bg);
+  font-family: var(--font-mono);
+}
+
+::selection {
+  background: var(--color-accent);
+  color: #000;
+}
+
+/* CRT scanline texture */
+.scanlines::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 2px,
+    rgba(0, 0, 0, 0.15) 3px,
+    rgba(0, 0, 0, 0.15) 4px
+  );
+}
+
+@keyframes blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.cursor-blink::after {
+  content: "█";
+  animation: blink 1s step-end infinite;
+  color: var(--color-accent);
+}
+
+@keyframes fade-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
@@ -22,6 +76,6 @@ html {
   }
 }
 
-.animate-fade-in-up {
-  animation: fade-in-up 0.25s ease-out both;
+.animate-fade-in {
+  animation: fade-in 0.2s ease-out both;
 }

@@ -1,11 +1,9 @@
-import Stripe from "stripe";
 import { eq } from "drizzle-orm";
+import Stripe from "stripe";
 import { db, schema } from "../db/client";
 import { PLANS, type PlanId } from "./plans";
 
-export const stripe = process.env.STRIPE_SECRET_KEY
-  ? new Stripe(process.env.STRIPE_SECRET_KEY)
-  : null;
+export const stripe = process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SECRET_KEY) : null;
 
 export const PRICE_MAP: Record<string, PlanId> = {};
 for (const planId of Object.keys(PLANS) as PlanId[]) {
@@ -70,7 +68,10 @@ export async function handleWebhook(payload: string, sig: string): Promise<void>
       const orgId = sub.metadata?.orgId;
       const subscriptionId = typeof sub.subscription === "string" ? sub.subscription : null;
       if (orgId && subscriptionId) {
-        await db.update(schema.orgs).set({ stripeSubscriptionId: subscriptionId }).where(eq(schema.orgs.id, orgId));
+        await db
+          .update(schema.orgs)
+          .set({ stripeSubscriptionId: subscriptionId })
+          .where(eq(schema.orgs.id, orgId));
       }
       break;
     }
@@ -103,7 +104,10 @@ export async function recordUsage(orgId: string, type = "spawn", amount = 1): Pr
   await db.insert(schema.usageEvents).values({ id: randomUUID(), orgId, type, amount });
   const org = (await db.select().from(schema.orgs).where(eq(schema.orgs.id, orgId)).limit(1))[0];
   if (org) {
-    await db.update(schema.orgs).set({ spawnsUsed: org.spawnsUsed + amount }).where(eq(schema.orgs.id, orgId));
+    await db
+      .update(schema.orgs)
+      .set({ spawnsUsed: org.spawnsUsed + amount })
+      .where(eq(schema.orgs.id, orgId));
   }
 }
 

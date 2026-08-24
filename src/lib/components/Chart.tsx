@@ -1,5 +1,7 @@
-import { For, type Component } from "solid-js";
+import { type Component, For } from "solid-js";
 import type { UIEntity } from "../ai/types";
+
+const COLORS = ["#4ade80", "#22d3ee", "#fbbf24", "#fb7185", "#a78bfa"];
 
 export const Chart: Component<{ node: UIEntity }> = (props) => {
   const d = props.node.data as {
@@ -9,32 +11,27 @@ export const Chart: Component<{ node: UIEntity }> = (props) => {
     yLabel?: string;
   };
   const max = Math.max(...d.series.flatMap((s) => s.points), 1);
-  const colors = ["#818cf8", "#22d3ee", "#34d399", "#fbbf24", "#f472b6"];
 
   return (
-    <div class="mt-4">
-      {d.yLabel && <p class="text-[10px] text-neutral-500 uppercase tracking-wider mb-2">{d.yLabel}</p>}
-      <div class="space-y-3">
+    <div class="mt-3">
+      {d.yLabel && <p class="text-[9px] text-ink-faint uppercase tracking-wider mb-2">{d.yLabel}</p>}
+      <div class="space-y-4">
         <For each={d.series}>
           {(s, si) => (
             <div>
-              <p class="text-[10px] text-neutral-400 mb-1 font-medium">{s.name}</p>
-              <div class="flex items-end gap-1 h-24">
+              <p class="text-[10px] text-ink-dim mb-1.5">{s.name}</p>
+              <div class="flex items-end gap-px h-20">
                 <For each={d.labels}>
-                  {(label, li) => {
+                  {(_, li) => {
                     const val = s.points[li()] ?? 0;
-                    const h = Math.max(2, (val / max) * 100);
+                    const h = Math.max(4, (val / max) * 100);
                     return (
                       <div class="flex-1 flex flex-col items-center gap-1 group">
                         <div
-                          class="w-full rounded-t transition-all group-hover:opacity-80"
-                          style={{
-                            height: `${h}%`,
-                            "background-color": colors[si() % colors.length],
-                          }}
-                          title={`${label}: ${val}`}
+                          class="w-full transition-opacity group-hover:opacity-80"
+                          style={{ height: `${h}%`, "background-color": COLORS[si() % COLORS.length] }}
                         />
-                        <span class="text-[8px] text-neutral-600 truncate max-w-full">{label}</span>
+                        <span class="text-[7px] text-ink-faint">{d.labels[li()]}</span>
                       </div>
                     );
                   }}
