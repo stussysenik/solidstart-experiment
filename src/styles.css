@@ -1,9 +1,51 @@
 @import "tailwindcss";
 
+/* ============================================================================
+   SOLIDGEN · Scandinavian light theme
+   Warm off-white ground, muted nature accents (sage / teal / terracotta),
+   soft edges, generous spacing. The original brutalist-terminal look is
+   preserved as the [data-theme="dark"] variant.
+   ============================================================================ */
+
 @theme {
   --font-mono:
     "JetBrains Mono", "SF Mono", "Fira Code", "Cascadia Code", ui-monospace, "SFMono-Regular", Menlo, Monaco,
     Consolas, monospace;
+
+  /* light (default) palette */
+  --color-bg: #f5f2ec;
+  --color-panel: #ffffff;
+  --color-line: #e6e1d6;
+  --color-line-bright: #ddd7cb;
+  --color-ink: #1f1c17;
+  --color-ink-dim: #6e6860;
+  --color-ink-faint: #9c968c;
+  --color-accent: #5e7d62;
+  --color-accent-dim: #4c6a50;
+  --color-amber: #c79a3c;
+  --color-cyan: #4f7d7d;
+  --color-rose: #b56a58;
+}
+
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-bg: #f5f2ec;
+  --color-panel: #ffffff;
+  --color-line: #e6e1d6;
+  --color-line-bright: #ddd7cb;
+  --color-ink: #1f1c17;
+  --color-ink-dim: #6e6860;
+  --color-ink-faint: #9c968c;
+  --color-accent: #5e7d62;
+  --color-accent-dim: #4c6a50;
+  --color-amber: #c79a3c;
+  --color-cyan: #4f7d7d;
+  --color-rose: #b56a58;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
   --color-bg: #000000;
   --color-panel: #0a0a0a;
   --color-line: #1a1a1a;
@@ -18,64 +60,126 @@
   --color-rose: #fb7185;
 }
 
-html {
-  color-scheme: dark;
-}
-
 body {
   background: var(--color-bg);
+  color: var(--color-ink);
   font-family: var(--font-mono);
 }
 
 ::selection {
   background: var(--color-accent);
-  color: #000;
+  color: var(--color-panel);
 }
 
-/* CRT scanline texture */
-.scanlines::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 9999;
-  background: repeating-linear-gradient(
-    to bottom,
-    transparent 0px,
-    transparent 2px,
-    rgba(0, 0, 0, 0.15) 3px,
-    rgba(0, 0, 0, 0.15) 4px
-  );
+/* ----------------------------------------------------------------------------
+   Surfaces
+   ---------------------------------------------------------------------------- */
+.surface {
+  background: var(--color-panel);
+  border: 1px solid var(--color-line);
+  border-radius: 0.6rem;
 }
 
-@keyframes blink {
-  0%,
-  49% {
-    opacity: 1;
-  }
-  50%,
-  100% {
-    opacity: 0;
-  }
+.surface-soft {
+  background: var(--color-panel);
+  border: 1px solid var(--color-line);
+  border-radius: 0.6rem;
+  box-shadow: 0 1px 2px rgba(60, 50, 35, 0.05);
 }
 
-.cursor-blink::after {
-  content: "█";
-  animation: blink 1s step-end infinite;
+/* ----------------------------------------------------------------------------
+   Inputs
+   ---------------------------------------------------------------------------- */
+.field {
+  width: 100%;
+  background: var(--color-bg);
+  border: 1px solid var(--color-line-bright);
+  border-radius: 0.4rem;
+  padding: 0.5rem 0.65rem;
+  font-size: 0.8rem;
+  color: var(--color-ink);
+  transition: border-color 0.15s ease;
+}
+.field:focus {
+  outline: none;
+  border-color: var(--color-accent);
+}
+.field::placeholder {
+  color: var(--color-ink-faint);
+}
+
+/* ----------------------------------------------------------------------------
+   Buttons
+   ---------------------------------------------------------------------------- */
+.btn-primary {
+  background: var(--color-accent);
+  color: var(--color-panel);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  border-radius: 0.4rem;
+  padding: 0.55rem 1.1rem;
+  font-size: 0.78rem;
+  transition: background 0.15s ease;
+}
+.btn-primary:hover {
+  background: var(--color-accent-dim);
+}
+.btn-primary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-ghost {
+  border: 1px solid var(--color-accent);
   color: var(--color-accent);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  border-radius: 0.4rem;
+  padding: 0.5rem 1.1rem;
+  font-size: 0.78rem;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+.btn-ghost:hover {
+  background: var(--color-accent);
+  color: var(--color-panel);
 }
 
+/* ----------------------------------------------------------------------------
+   Motion
+   ---------------------------------------------------------------------------- */
 @keyframes fade-in {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(5px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
-
 .animate-fade-in {
-  animation: fade-in 0.2s ease-out both;
+  animation: fade-in 0.22s ease-out both;
+}
+
+/* theme toggle pill */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid var(--color-line-bright);
+  background: var(--color-panel);
+  border-radius: 999px;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.68rem;
+  color: var(--color-ink-dim);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+.theme-toggle:hover {
+  border-color: var(--color-accent);
+  color: var(--color-ink);
 }

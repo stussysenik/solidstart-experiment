@@ -8,7 +8,7 @@ export const NodeCard: Component<{ node: UIEntity }> = (props) => {
   const refineHref = `#refine?target=${encodeURIComponent(props.node.id)}`;
 
   return (
-    <div class="border border-line bg-panel p-5 mb-px animate-fade-in group relative">
+    <div class="surface p-5 mb-3 animate-fade-in group relative">
       <div class="flex items-start justify-between gap-4 mb-3">
         <div class="min-w-0">
           <p class="text-[10px] text-ink-faint uppercase tracking-widest">
@@ -18,7 +18,7 @@ export const NodeCard: Component<{ node: UIEntity }> = (props) => {
         </div>
         <a
           href={refineHref}
-          class="text-[10px] text-accent opacity-0 group-hover:opacity-100 transition-opacity border border-accent/30 px-2 py-0.5 hover:bg-accent hover:text-bg shrink-0 uppercase tracking-wider"
+          class="text-[10px] text-accent opacity-0 group-hover:opacity-100 transition-opacity border border-accent/40 px-2 py-0.5 rounded-md hover:bg-accent hover:text-panel shrink-0 uppercase tracking-wider"
         >
           ⚡ morph
         </a>

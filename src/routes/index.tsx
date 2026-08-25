@@ -1,7 +1,8 @@
 import { type Component, createSignal, For, onMount, Show } from "solid-js";
-import { streamLayout } from "~/lib/ai/cerebras";
+import { streamSpawn } from "~/lib/ai/client";
 import { planFor } from "~/lib/billing/plans";
 import { NodeCard } from "~/lib/components/NodeCard";
+import { ThemeToggle } from "~/lib/components/ThemeToggle";
 import { createCanvasStore } from "~/lib/store/canvas";
 import { createTelemetryStore } from "~/lib/store/telemetry";
 
@@ -41,12 +42,15 @@ export default function Home() {
     telemetry.bump("stream initiated");
 
     try {
-      for await (const evt of streamLayout(prompt)) {
+      for await (const evt of streamSpawn(prompt)) {
         if (evt.kind === "intent") {
           telemetry.bump(`intent: ${evt.intent.slice(0, 36)}`);
-        } else {
+        } else if (evt.kind === "node") {
           canvas.upsertNode(evt.node);
           telemetry.bump(`+ ${evt.node.type} :: ${evt.node.title}`);
+        } else {
+          canvas.fail(evt.message);
+          telemetry.bump(`ERR ${evt.message.slice(0, 50)}`);
         }
       }
       telemetry.setTiming(Date.now() - started, 0);
@@ -70,8 +74,13 @@ export default function Home() {
       {/* ============================================================================
           PANEL 1 — GLOBAL INTENT ENGINE
           ============================================================================ */}
-      <section class="max-w-6xl mx-auto px-4 md:px-8 pt-8 md:pt-12">
-        <AsciiHeader />
+      <section class="max-w-6xl mx-auto px-4 md:px-8 pt-10 md:pt-14">
+        <div class="flex items-start justify-between gap-4">
+          <AsciiHeader />
+          <div class="pt-1 shrink-0">
+            <ThemeToggle />
+          </div>
+        </div>
 
         <div class="flex items-center justify-between mt-6 mb-4 text-[11px] text-ink-dim uppercase tracking-widest">
           <span>{/* intent engine v1.0 */}</span>
@@ -80,14 +89,14 @@ export default function Home() {
             <span>
               {plan.name} · {plan.spawnsPerMonth}/mo
             </span>
-            <a href="/pricing" class="hover:text-ink transition-colors">
+            <a href="/pricing" class="hover:text-accent transition-colors">
               [upgrade]
             </a>
           </div>
         </div>
 
-        <form onSubmit={onSubmit} class="flex gap-0 border border-line-bright">
-          <span class="bg-panel text-accent px-3 py-3 text-sm select-none border-r border-line-bright">
+        <form onSubmit={onSubmit} class="flex gap-0 surface overflow-hidden">
+          <span class="bg-panel text-accent px-3 py-3 text-sm select-none border-r border-line-bright font-bold">
             $
           </span>
           <input
@@ -100,7 +109,7 @@ export default function Home() {
           <button
             type="submit"
             disabled={canvas.state.streaming}
-            class="bg-accent text-bg px-5 py-3 text-sm font-bold tracking-wider hover:bg-accent-dim transition-colors disabled:opacity-40 border-l border-line-bright uppercase"
+            class="btn-primary px-5 py-3 text-sm tracking-wider disabled:opacity-40 border-l border-line-bright uppercase"
           >
             {canvas.state.streaming ? "spawning.." : "spawn"}
           </button>
@@ -119,7 +128,7 @@ export default function Home() {
                   canvas.begin(p);
                   runStream(p);
                 }}
-                class="text-[11px] text-ink-faint hover:text-accent border border-line hover:border-line-bright px-2.5 py-1 transition-colors"
+                class="text-[11px] text-ink-faint hover:text-accent border border-line hover:border-line-bright px-2.5 py-1 rounded-md transition-colors"
               >
                 {p}
               </button>
@@ -131,9 +140,9 @@ export default function Home() {
       {/* ============================================================================
           TWO-COLUMN — CANVAS + TELEMETRY
           ============================================================================ */}
-      <section class="max-w-6xl mx-auto px-4 md:px-8 py-8 grid grid-cols-1 lg:grid-cols-3 gap-px bg-line">
+      <section class="max-w-6xl mx-auto px-4 md:px-8 py-10 grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* CANVAS */}
-        <div class="lg:col-span-2 bg-bg p-6 min-h-[400px]">
+        <div class="lg:col-span-2 surface-soft p-6 min-h-[400px]">
           <div class="text-[10px] text-ink-faint uppercase tracking-widest mb-4 pb-2 border-b border-line">
             {/* generative canvas · */}
             {Object.keys(canvas.state.entities).length} nodes
@@ -142,7 +151,7 @@ export default function Home() {
           <Show
             when={Object.keys(canvas.state.entities).length > 0}
             fallback={
-              <div class="border border-dashed border-line py-20 text-center text-ink-faint text-xs">
+              <div class="border border-dashed border-line py-20 text-center text-ink-faint text-xs rounded-md">
                 [ awaiting intent ]
               </div>
             }
@@ -151,31 +160,31 @@ export default function Home() {
           </Show>
 
           <Show when={canvas.state.error}>
-            <div class="mt-4 border border-rose/30 bg-rose/5 px-4 py-3 text-xs text-rose">
+            <div class="mt-4 border border-rose/40 bg-rose/8 px-4 py-3 text-xs text-rose rounded-md">
               <span class="font-bold">stream error:</span> {canvas.state.error}
             </div>
           </Show>
         </div>
 
         {/* TELEMETRY */}
-        <div class="bg-panel p-6 lg:sticky lg:top-0 self-start">
+        <div class="surface-soft p-6 lg:sticky lg:top-4 self-start">
           <div class="text-[10px] text-ink-faint uppercase tracking-widest mb-4 pb-2 border-b border-line">
             {/* diagnostics */}
           </div>
 
-          <div class="grid grid-cols-2 gap-px bg-line mb-4">
+          <div class="grid grid-cols-2 gap-3 mb-4">
             <Stat label="paints" value={String(telemetry.state.domPaints)} accent="text-accent" />
             <Stat label="nodes" value={String(telemetry.state.nodeCount)} accent="text-cyan" />
             <Stat label="ms" value={String(telemetry.state.streamMs)} accent="text-amber" />
             <Stat label="tokens" value={String(telemetry.state.tokensEstimate)} accent="text-ink-dim" />
           </div>
 
-          <div class="border border-line p-3 mb-4">
+          <div class="surface p-3 mb-4">
             <p class="text-[10px] text-ink-faint uppercase mb-1">last event</p>
             <p class="text-[11px] text-ink break-words leading-relaxed">{telemetry.state.lastEvent}</p>
           </div>
 
-          <div class="border border-line p-3 text-[10px] text-ink-dim leading-relaxed">
+          <div class="surface p-3 text-[10px] text-ink-dim leading-relaxed">
             <p class="text-ink-faint uppercase mb-1">{/* note */}</p>
             <p>
               nodes mount via fine-grained reactivity — mutating one metric re-renders only that text node. no
@@ -197,7 +206,7 @@ export default function Home() {
 }
 
 const Stat: Component<{ label: string; value: string; accent: string }> = (props) => (
-  <div class="bg-bg p-3">
+  <div class="surface p-3">
     <span class="text-[9px] text-ink-faint block uppercase tracking-wider">{props.label}</span>
     <span class={`text-xl font-bold ${props.accent}`}>{props.value}</span>
   </div>
@@ -205,8 +214,8 @@ const Stat: Component<{ label: string; value: string; accent: string }> = (props
 
 function AsciiHeader() {
   return (
-    <pre class="text-accent text-[10px] sm:text-xs leading-[1.15] select-none overflow-x-hidden">
-      {`   ╔══════════════════════════════════════╗
+    <pre class="text-accent text-[10px] sm:text-xs leading-[1.15] select-none overflow-x-hidden">{`
+   ╔══════════════════════════════════════╗
    ║   _____ _       _     ____           ║
    ║  / ____| |     | |   / ___|          ║
    ║ | (___ | | ___ | | _| |  _          ║
@@ -214,7 +223,6 @@ function AsciiHeader() {
    ║  ____) | | (_) |   < \\____|          ║
    ║ |_____/|_|\\___/|_|\\_\\___(_)         ║
    ║         zero-state app spawner       ║
-   ╚══════════════════════════════════════╝`}
-    </pre>
+   ╚══════════════════════════════════════╝`}</pre>
   );
 }

@@ -1,7 +1,7 @@
 import { type Component, For } from "solid-js";
 import type { UIEntity } from "../ai/types";
 
-const COLORS = ["#4ade80", "#22d3ee", "#fbbf24", "#fb7185", "#a78bfa"];
+const COLORS = ["#5e7d62", "#4f7d7d", "#c79a3c", "#b56a58", "#7a8a6e"];
 
 export const Chart: Component<{ node: UIEntity }> = (props) => {
   const d = props.node.data as {

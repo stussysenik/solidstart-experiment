@@ -7,7 +7,7 @@ ensureSchema().catch((e) => console.error("[solidgen] schema init failed:", e));
 export default createHandler(() => (
   <StartServer
     document={({ assets, children, scripts }) => (
-      <html lang="en" class="dark">
+      <html lang="en" data-theme="light">
         <head>
           <meta charset="utf-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -16,9 +16,13 @@ export default createHandler(() => (
             name="description"
             content="Spawn functional internal tools from a prompt. Real-time, data-oriented, chargeable."
           />
+          {/* no-flash: apply persisted theme before paint */}
+          <script
+            innerHTML={`(function(){try{var t=localStorage.getItem('solidgen-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`}
+          />
           {assets}
         </head>
-        <body class="bg-neutral-950 text-neutral-100 antialiased">
+        <body class="antialiased">
           <div id="app">{children}</div>
           {scripts}
         </body>

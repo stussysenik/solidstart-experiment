@@ -24,15 +24,12 @@ export const FormNode: Component<{ node: UIEntity }> = (props) => {
             <input
               type={f.type === "number" ? "number" : f.type === "email" ? "email" : "text"}
               name={f.name}
-              class="w-full bg-bg border border-line-bright px-2.5 py-2 text-xs text-ink focus:border-accent outline-none transition-colors"
+              class="field"
             />
           </label>
         )}
       </For>
-      <button
-        type="submit"
-        class="w-full bg-accent text-bg text-xs font-bold py-2.5 tracking-wider hover:bg-accent-dim transition-colors uppercase"
-      >
+      <button type="submit" class="btn-primary w-full">
         {submitted() ? "✓ dispatched" : d.buttonLabel}
       </button>
     </form>

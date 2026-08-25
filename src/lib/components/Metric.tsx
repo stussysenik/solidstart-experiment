@@ -13,7 +13,9 @@ export const Metric: Component<{ node: UIEntity }> = (props) => {
           {d.unit && d.unit !== "USD" ? ` ${d.unit}` : ""}
         </span>
         {d.trend && (
-          <span class="text-[10px] text-accent border border-accent/30 px-1.5 py-0.5">{d.trend}</span>
+          <span class="text-[10px] text-accent border border-accent/40 px-1.5 py-0.5 rounded-sm">
+            {d.trend}
+          </span>
         )}
       </div>
     </div>
